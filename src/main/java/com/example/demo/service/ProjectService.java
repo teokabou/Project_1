@@ -6,6 +6,7 @@ import com.example.demo.entity.Project;
 import com.example.demo.dto.CreateProjectRequest;
 import com.example.demo.dto.ProjectResponse;
 import java.util.List;
+import com.example.demo.exception.ResourceNotFoundException;
 
 @Service 
 public class ProjectService {    
@@ -20,6 +21,15 @@ public class ProjectService {
         Project project = new Project(request.name(), request.description(), Project.ProjectStatus.ACTIVE);
         Project savedProject=projectRepository.save(project);
         return toResponse(savedProject);
+    }
+
+    @Transactional(readOnly = true)
+    public ProjectResponse findById(Integer id) {
+        return projectRepository.findById(id)
+            .map(this::toResponse)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Project not found with id: " + id
+            )); 
     }
 
     @Transactional(readOnly = true)
@@ -39,6 +49,16 @@ public class ProjectService {
         project.getCreatedAt(),
         project.getUpdatedAt()
     );
-}
+    }
 
+    @Transactional
+    public ProjectResponse updateProjectStatus(Integer id, Project.ProjectStatus status) {
+        Project project = projectRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Project not found with id: " + id
+            ));
+        project.setStatus(status);
+        Project updatedProject = projectRepository.save(project);
+        return toResponse(updatedProject);
+    }
 }
