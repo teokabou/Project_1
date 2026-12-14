@@ -19,7 +19,7 @@ public class Project {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 255)
     private String name;
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
